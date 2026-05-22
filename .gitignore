@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# Local agent state (do not commit)
+.openclaw/state/
+.openclaw/runs/
+
+# Beads local DB cache (commit the canonical one if your workflow keeps it)
+.beads/*.local
+
+# Misc
+*.bak
+*.tmp

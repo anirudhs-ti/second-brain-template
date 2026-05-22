@@ -1,0 +1,50 @@
+{
+  "_comment": "Recommended Claude Code settings.json for the Tier-1 meta-controller. Copy the relevant sections into your own ~/.claude/settings.json. Adjust the absolute paths to match where you cloned this template. Do NOT copy this file wholesale — your existing settings.json likely has other config you want to keep.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "_comment": "Injects watchdog freshness, running dispatches, and unsurfaced outputs into the meta-controller's context on every prompt. See docs/cron-watchdog.md.",
+        "command": "bash <ABSOLUTE_PATH_TO_TEMPLATE>/scripts/loop-liveness-hook.sh"
+      }
+    ]
+  },
+  "permissions": {
+    "_comment": "Recommended permissions for the meta-controller. The worker (Tier 2) needs broader permissions for its specific project; the meta-controller's permissions are deliberately narrow — it only needs to read state and dispatch.",
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git worktree list:*)",
+      "Bash(bd ready:*)",
+      "Bash(bd list:*)",
+      "Bash(bd show:*)",
+      "Bash(openclaw agent:*)",
+      "Bash(openclaw agents list:*)",
+      "Bash(openclaw gateway status:*)",
+      "Bash(openclaw gateway restart:*)",
+      "Bash(ps:*)",
+      "Bash(pgrep:*)",
+      "Bash(kill:*)",
+      "Bash(firectl:*)",
+      "Bash(gh repo view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh issue list:*)",
+      "Bash(aws sts get-caller-identity:*)",
+      "Bash(aws sso login:*)"
+    ],
+    "deny": [
+      "Bash(openclaw agents delete:*)",
+      "Bash(git push --force:*)",
+      "Bash(rm -rf /:*)"
+    ]
+  },
+  "model_preferences": {
+    "_comment": "Optional: pin the meta-controller's own model. Workers and subagents use their own settings.",
+    "default": "claude-opus-4-7"
+  },
+  "schedule_wakeup": {
+    "_comment": "The 30-min watchdog cadence. The actual wakeup is armed at session start by the meta-controller; this is documentation, not config that Claude Code consumes today.",
+    "cadence_minutes": 30,
+    "tick_prompt_path": "<ABSOLUTE_PATH_TO_TEMPLATE>/docs/cron-watchdog.md#the-standard-tick-prompt"
+  }
+}

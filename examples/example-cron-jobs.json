@@ -1,0 +1,41 @@
+{
+  "_comment": "Example OpenClaw internal cron registry (~/.openclaw/cron/jobs.json). This file demonstrates the SAFE shape — see docs/supervisor-cron-trap.md for the failure mode this avoids. Do not copy this file verbatim into ~/.openclaw/cron/jobs.json without reviewing each job.",
+  "version": 1,
+  "jobs": [
+    {
+      "id": "monitor-writer-safe",
+      "description": "Safe writer-liveness monitor. Uses a stable PID file path that is always updated by the current writer, NOT a hardcoded one-shot path. If the writer is dead, this job only LOGS — it does not auto-relaunch (relaunch is a human decision).",
+      "enabled": true,
+      "interval_minutes": 60,
+      "command": "bash /Users/<USER>/scripts/check-writer-liveness.sh /tmp/<PROJECT_NAME>-current.pid",
+      "notes": [
+        "PID file path is /tmp/<PROJECT_NAME>-current.pid — always updated by the active writer.",
+        "When restarting under a new convention, update the writer to write to this same path.",
+        "Script logs to stderr only; does not relaunch."
+      ]
+    },
+    {
+      "id": "bd-sweep",
+      "description": "Periodic bd queue sweep across all registered projects. Reads ~/.config/agent-projects.yaml, walks each workspace, counts ready/in-progress/blocked, writes a summary line to a tsv. Read-only; safe to enable.",
+      "enabled": true,
+      "interval_minutes": 30,
+      "command": "bash /Users/<USER>/second-brain-template/scripts/health-watchdog.sh --quiet",
+      "notes": [
+        "Uses the template's health-watchdog.sh which appends to ~/.claude/projects/second-brain/memory/watchdog.tsv.",
+        "Cadence (30m) matches the meta-controller's ScheduleWakeup cadence."
+      ]
+    },
+    {
+      "id": "example-disabled-trap",
+      "description": "EXAMPLE OF A TRAPPED CRON — DO NOT ENABLE. This is the shape of the bug described in docs/supervisor-cron-trap.md. Hardcoded PID file path; auto-relaunches on death. Leaving it here with enabled:false as a teaching artifact.",
+      "enabled": false,
+      "interval_minutes": 60,
+      "command": "bash /Users/<USER>/scripts/check-writer.sh /tmp/writer-2024-11-15-run-A.pid",
+      "notes": [
+        "DANGER: this job, if enabled, would 'resume' the writer using a stale hardcoded PID file path.",
+        "When the new writer is launched under a different PID file, this cron would still target the old PID, find it dead, and spawn a duplicate. Hourly duplicate-writer trap.",
+        "See docs/supervisor-cron-trap.md for the postmortem."
+      ]
+    }
+  ]
+}
